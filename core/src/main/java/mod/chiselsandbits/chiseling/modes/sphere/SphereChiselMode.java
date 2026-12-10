@@ -72,6 +72,8 @@ public class SphereChiselMode extends AbstractCustomRegistryEntry implements ICh
         this.iconName = iconName;
 
         for (final StateEntrySize size : StateEntrySize.values()) {
+            // Retro fine sizes (1/32 - 1/128) are never current() for chisel modes: no sphere shape (it would have no parts)
+            if (size.getBitsPerBlockSide() > StateEntrySize.ONE_SIXTEENTH.getBitsPerBlockSide()) continue;
             baseSphereShapes.put(size, buildSphereShape(size, diameter));
         }
     }

@@ -32,7 +32,10 @@ public class LZ4DataCompressionUtils
         final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         try
         {
-            final OutputStream lz4Stream = new LZ4FrameOutputStream(outputStream);
+            // Retro (perf): 64 KB blocks instead of the default 4 MB. Each call allocated and cleared two 4 MB buffers,
+            // which on a server sending / loading chunks with many chiseled blocks stalled the game thread for seconds.
+            // Same LZ4 frame format; data written with either block size reads back the same.
+            final OutputStream lz4Stream = new LZ4FrameOutputStream(outputStream, LZ4FrameOutputStream.BLOCKSIZE.SIZE_64KB);
             final DataOutput dataOutput = new DataOutputStream(lz4Stream);
             NbtIo.write(uncompressedData, dataOutput);
             lz4Stream.close();
