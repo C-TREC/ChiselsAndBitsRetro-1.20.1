@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "s": {
+      "tag": "forge:rods/blaze"
+    },
+    "t": {
+      "tag": "forge:ingots/netherite"
+    }
+  },
+  "pattern": [
+    "st",
+    "  "
+  ],
+  "result": {
+    "item": "chiselsandbits:chisel_netherite"
+  },
+  "show_notification": true
+}
