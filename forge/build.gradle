@@ -138,6 +138,7 @@ project.tasks.processResources.from (project(":common").file("accesstransformer.
 setupResourceProcessing(project.tasks.processResources)
 
 project.mixin.config "${rootProject.name.toLowerCase()}.mixins.json"
+project.mixin.config "chiselsandbits_retro_worldedit.mixins.json"
 project.mixin.add project.sourceSets.main, "${rootProject.name.toLowerCase()}.refmap.json"
 
 ////////////////

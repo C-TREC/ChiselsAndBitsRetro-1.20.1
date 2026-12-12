@@ -361,6 +361,57 @@ public class SimpleStateEntryStorage implements IStateEntryStorage
         this.fine = mirroredFine;
     }
 
+    /**
+     * Chisels & Bits Retro: any combination of quarter turns and mirrors at once (WorldEdit //rotate and //flip).
+     * {@code m} is a row major signed permutation matrix, new position = m * old position around the block centre,
+     * the same convention as {@link #rotate} and {@link #mirror} (and {@code FineTransforms}).
+     */
+    public void retroTransform(final int[] m)
+    {
+        if (mod.chiselsandbits.retro.fine.FineTransforms.isIdentity(m))
+            return;
+
+        final mod.chiselsandbits.retro.fine.FineCells transformedFine = fine == null ? null : fine.transformed(m);
+        fine = null;
+        final IStateEntryStorage clone = this.createSnapshot();
+        resetData();
+
+        final int last = getSize() - 1;
+        final int[] source = new int[3];
+        final int[] target = new int[3];
+        try (IBatchMutation ignored = batch()) {
+            for (int x = 0; x < getSize(); x++)
+            {
+                for (int y = 0; y < getSize(); y++)
+                {
+                    for (int z = 0; z < getSize(); z++)
+                    {
+                        source[0] = x;
+                        source[1] = y;
+                        source[2] = z;
+                        for (int row = 0; row < 3; row++)
+                        {
+                            int value = 0;
+                            for (int col = 0; col < 3; col++)
+                            {
+                                final int factor = m[row * 3 + col];
+                                if (factor == 1)
+                                    value = source[col];
+                                else if (factor == -1)
+                                    value = last - source[col];
+                            }
+                            target[row] = value;
+                        }
+
+                        this.setBlockInformation(target[0], target[1], target[2], clone.getBlockInformation(x, y, z));
+                    }
+                }
+            }
+        }
+
+        this.fine = transformedFine;
+    }
+
     @Override
     public CompoundTag serializeNBT()
     {

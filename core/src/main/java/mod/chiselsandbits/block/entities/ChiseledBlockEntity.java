@@ -108,6 +108,8 @@ public class ChiseledBlockEntity extends BlockEntity implements
     private       IStateEntryStorage            storage;
     private       IMultiThreadedStorageEngine   storageEngine;
     private       boolean                       isInitialized        = false;
+    /** Chisels & Bits Retro: a block entity that only transforms data ({@link #retroTransformedTag}), never in a level */
+    private       boolean                       retroDetached        = false;
     private       IBlockModelData               modelData            = IModelDataBuilder.create().build();
     private       CompoundTag                   lastTag              = null;
     private       CompletableFuture<Void>       storageFuture        = null;
@@ -897,6 +899,35 @@ public class ChiseledBlockEntity extends BlockEntity implements
     }
 
     // ------------------------------------------------------------------
+    /**
+     * Chisels & Bits Retro: the saved data of a chiseled block turned by {@code m} (a row major signed permutation
+     * matrix, see {@link SimpleStateEntryStorage#retroTransform}), for WorldEdit //rotate and //flip. Works on a block
+     * entity that is never placed: {@code level} is only read by the statistics (light, weak power), nothing is written
+     * to it. The statistics are recalculated, the column and collision data depend on the orientation.
+     *
+     * @return the turned data, or null when the data is not the current storage format
+     */
+    @Nullable
+    public static CompoundTag retroTransformedTag(final CompoundTag tag, final BlockState state, final Level level, final int[] m)
+    {
+        if (tag.getInt(NbtConstants.VERSION) != 0 || !tag.contains(NbtConstants.DATA))
+            return null;
+
+        final ChiseledBlockEntity detached = new ChiseledBlockEntity(BlockPos.ZERO, state);
+        detached.retroDetached = true;
+        detached.level = level;
+        detached.storageEngine.deserializeNBT(tag);
+        if (!(detached.storage instanceof SimpleStateEntryStorage simple))
+            return null;
+
+        simple.retroTransform(m);
+        detached.mutableStatistics.recalculate(simple, true);
+
+        final CompoundTag result = tag.copy();
+        detached.storageEngine.serializeNBTInto(result);
+        return result;
+    }
+
     // Chisels & Bits Retro: fine bits (1/32 - 1/128), creative only.
 
     @Override
@@ -1525,7 +1556,7 @@ public class ChiseledBlockEntity extends BlockEntity implements
 
             final boolean primaryIsAir = this.primaryState.isAir();
 
-            if ((this.countMap.getOrDefault(primaryState, 0) == StateEntrySize.base().getBitsPerBlock() || primaryIsAir || currentPrimary != primaryState) && updateWorld)
+            if ((this.countMap.getOrDefault(primaryState, 0) == StateEntrySize.base().getBitsPerBlock() || primaryIsAir || currentPrimary != primaryState) && updateWorld && !retroDetached)
             {
                 if (primaryIsAir)
                 {

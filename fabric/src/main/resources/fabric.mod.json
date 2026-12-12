@@ -25,7 +25,8 @@
     ]
   },
   "mixins": [
-    "@id@.mixins.json"
+    "@id@.mixins.json",
+    "chiselsandbits_retro_worldedit.mixins.json"
   ],
   "accessWidener" : "accesswidener.accesswidener",
 
