@@ -24,7 +24,7 @@ public final class TextTemplate
 {
     private static final int MAGIC  = 0x43425458; // "CBTX"
     /**
-     * 1 / 2: 1.7.10 / 1.12.2 Retro (VoxelBlob blocks), 3: this port (block storage NBT).
+     * 1 / 2: 1.7.10 / 1.12.2 Retro (VoxelBlob blocks), 3: this version (block storage NBT).
      */
     public static final int FORMAT = 3;
 

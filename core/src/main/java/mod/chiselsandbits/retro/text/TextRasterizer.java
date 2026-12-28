@@ -17,7 +17,7 @@ import mod.chiselsandbits.retro.fine.RetroVoxel;
 /**
  * Chisels &amp; Bits Retro, client: draws a text with a system font ( AWT ) and
  * turns it into chiseled blocks. The font only exists on this computer, so the
- * server receives the finished bits. Ported from the 1.12.2 Retro build.
+ * server receives the finished bits.
  */
 public final class TextRasterizer
 {
